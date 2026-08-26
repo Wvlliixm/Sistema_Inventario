@@ -1,0 +1,79 @@
+<h1>POS - Ventas</h1>
+
+<input type="text" id="busqueda" placeholder="Buscar producto...">
+
+<ul id="resultados"></ul>
+
+<h3>Carrito</h3>
+<ul id="carrito"></ul>
+
+<h3>Total: $<span id="total">0</span></h3>
+
+<form method="POST" id="formVenta">
+    {% csrf_token %}
+    <input type="hidden" name="productos" id="inputProductos">
+    <button type="submit">Vender</button>
+</form>
+
+<script>
+let productos = [
+    {% for p in productos %}
+    {
+        id: {{ p.id }},
+        nombre: "{{ p.nombre }}",
+        sku: "{{ p.sku }}",
+        precio: 0
+    },
+    {% endfor %}
+];
+
+let carrito = [];
+
+const busqueda = document.getElementById("busqueda");
+const resultados = document.getElementById("resultados");
+const carritoUI = document.getElementById("carrito");
+const totalUI = document.getElementById("total");
+const inputProductos = document.getElementById("inputProductos");
+
+busqueda.addEventListener("keyup", () => {
+    let texto = busqueda.value.toLowerCase();
+    resultados.innerHTML = "";
+
+    productos.forEach(p => {
+        if (p.nombre.toLowerCase().includes(texto) || p.sku.includes(texto)) {
+            let li = document.createElement("li");
+            li.textContent = p.nombre + " (" + p.sku + ")";
+            li.onclick = () => agregarCarrito(p);
+            resultados.appendChild(li);
+        }
+    });
+});
+
+function agregarCarrito(producto) {
+    let existente = carrito.find(p => p.id === producto.id);
+
+    if (existente) {
+        existente.cantidad += 1;
+    } else {
+        carrito.push({ ...producto, cantidad: 1 });
+    }
+
+    renderCarrito();
+}
+
+function renderCarrito() {
+    carritoUI.innerHTML = "";
+    let total = 0;
+
+    carrito.forEach(p => {
+        let li = document.createElement("li");
+        li.textContent = p.nombre + " x" + p.cantidad;
+        carritoUI.appendChild(li);
+
+        total += p.cantidad * 10000; // temporal
+    });
+
+    totalUI.textContent = total;
+    inputProductos.value = JSON.stringify(carrito);
+}
+</script>
